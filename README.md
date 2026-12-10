@@ -27,8 +27,10 @@ CAN IDs (set in `Constants.java`):
 
 ## How to drive it
 
-Plug the controller into **USB port 0** in the Driver Station. In SmartDashboard or Shuffleboard,
-use the **"Driver Input"** dropdown to pick the device. You can change it while the robot is running.
+Plug the controller into **USB port 0** in the Driver Station. In the **Elastic** dashboard, add the
+**"Driver Input"** dropdown to your layout (Add Widget, then find `Driver Input` under `SmartDashboard`)
+and pick the device. You can change it while the robot is running. It starts on **Joystick**, so a
+gamepad will not drive properly until you switch it to **Xbox Controller**.
 
 The robot drives **robot-relative**: "forward" always means the front of the robot, no matter which way
 it has turned.
@@ -144,8 +146,15 @@ This is a known open item, not a wiring fault. The stick directions have not bee
 - The robot can still drive without the gyro because driving is robot-relative, but the field display will be wrong.
 
 ### The "Driver Input" dropdown does not appear
-- Make sure the dashboard is connected to the robot (a green Robot Code light).
-- Look for `Driver Input` in the NetworkTables / SmartDashboard list and add it to the view.
+- Make sure Elastic is connected to the robot (a green Robot Code light).
+- Elastic does not add it for you. Use Add Widget, find `Driver Input` under `SmartDashboard`, and add it to the view.
+
+### The gamepad only rotates when I pull the left trigger (or sticks do the wrong thing)
+- The robot is still on **Joystick** mode. A joystick's twist axis is axis 2, which is the left trigger on a gamepad.
+  Switch the **Driver Input** dropdown to **Xbox Controller**.
+- If it still misbehaves, open the Driver Station USB tab, move the left stick left and right, and see which
+  axis number moves. On an Xbox-style gamepad in XInput mode it should be axis 0. If it is something else, check the
+  X/D mode switch on the gamepad.
 
 ### The wheels lock in an X by themselves, or pressing a button does nothing
 - Joystick button 20 locks the wheels when **Joystick** is selected. The Xbox **X** button does it when **Xbox** is selected.

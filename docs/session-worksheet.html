@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Trainer Robot Worksheet: Day 1 and Day 2</title>
+<style>
+  @page { size: letter; margin: 0.6in; }
+  * { box-sizing: border-box; }
+  body { font-family: Arial, Helvetica, sans-serif; font-size: 11pt; line-height: 1.35; color: #000; margin: 0 auto; max-width: 7.6in; padding: 0.3in; }
+  h1 { font-size: 18pt; margin: 0 0 4pt; }
+  h2 { font-size: 14pt; margin: 14pt 0 6pt; padding-bottom: 2pt; border-bottom: 2pt solid #000; }
+  h3 { font-size: 11.5pt; margin: 12pt 0 4pt; }
+  p { margin: 4pt 0; }
+  ul { margin: 4pt 0 4pt 0; padding-left: 0; list-style: none; }
+  li { margin: 3pt 0; padding-left: 20pt; position: relative; }
+  li.box::before { content: ""; position: absolute; left: 0; top: 2pt; width: 11pt; height: 11pt; border: 1.5pt solid #000; }
+  .rules { border: 1.5pt solid #000; padding: 6pt 10pt; margin: 8pt 0; }
+  .rules ul li { padding-left: 12pt; }
+  .rules ul li::before { content: "\2022"; position: absolute; left: 0; }
+  table { width: 100%; border-collapse: collapse; margin: 6pt 0; page-break-inside: avoid; }
+  th, td { border: 1pt solid #000; padding: 4pt 6pt; text-align: left; vertical-align: top; }
+  th { background: #e6e6e6; }
+  td.fill { height: 24pt; }
+  .line { border-bottom: 1pt solid #000; height: 20pt; margin: 2pt 0; }
+  .label { font-weight: bold; }
+  .sign { margin-top: 12pt; }
+  .pagebreak { page-break-before: always; }
+  .small { font-size: 9.5pt; color: #333; }
+  code { font-family: Consolas, "Courier New", monospace; font-size: 10pt; }
+  @media print {
+    body { padding: 0; max-width: none; }
+    h2, h3 { page-break-after: avoid; }
+  }
+</style>
+</head>
+<body>
+
+<h1>Trainer Robot Worksheet</h1>
+<p class="small">Day 1 and Day 2. Tick the boxes as you go. Write down anything unexpected, because those notes make the next session easier.</p>
+
+<div class="rules">
+  <p class="label">Rules for both days</p>
+  <ul>
+    <li>A mentor is present and has the e-stop within reach whenever the robot is enabled.</li>
+    <li>Nobody touches the modules while the robot is enabled.</li>
+    <li>New code is written by the student (see <code>CLAUDE.md</code>). Mentors test. If something is wrong, write it down first, then decide on the fix together.</li>
+  </ul>
+</div>
+
+<p>Student: ______________________ &nbsp;&nbsp; Mentor: ______________________ &nbsp;&nbsp; Day 1 date: ____________ &nbsp;&nbsp; Day 2 date: ____________</p>
+
+<h2>Day 1: Prove the robot works (mentor-led, student watching and recording)</h2>
+
+<h3>A. Before touching the robot (mentor, about 15 min)</h3>
+<ul>
+  <li class="box">Open the project in WPILib VS Code and run <b>Build Robot Code</b>. It should say BUILD SUCCESSFUL.</li>
+  <li class="box">Battery is charged (above 12.5 V resting) and strapped in.</li>
+  <li class="box">Robot is <b>on blocks</b>, with all four wheels off the ground.</li>
+  <li class="box">Area around the robot is clear, and the e-stop or the person holding it is in place.</li>
+  <li class="box">Driver Station laptop is connected. Joystick or Xbox controller is plugged in.</li>
+  <li class="box">In the Driver Station, the controller is at <b>USB port 0</b> and is the only device there.</li>
+</ul>
+
+<h3>B. Deploy and look around</h3>
+<ul>
+  <li class="box">Run <b>Deploy Robot Code</b>. Note any errors.</li>
+  <li class="box">Driver Station shows green for Communications, Robot Code and Joysticks.</li>
+  <li class="box">Elastic shows the <b>Driver Input</b> dropdown with Joystick (default) and Xbox Controller. (Add it with Add Widget if it is missing.) <b>Set it to match the device you plugged in.</b></li>
+  <li class="box">Gyro: the Pigeon 2 (CAN ID 10) is detected with no errors (check in Phoenix Tuner if unsure).</li>
+  <li class="box">All eight motor controllers are visible with no faults (check in the REV Hardware Client if unsure).</li>
+</ul>
+<p class="label">Notes:</p>
+<div class="line"></div>
+
+<div class="pagebreak"></div>
+<h3>C. First enable, on blocks (mentor holds the e-stop)</h3>
+<p>Use <b>Teleop</b> mode. Push each stick gently and write down what you see.</p>
+
+<table>
+  <tr><th style="width:32%">Test (Joystick)</th><th style="width:34%">Expected</th><th>What actually happened</th></tr>
+  <tr><td>Push stick forward</td><td>All 4 wheels spin forward</td><td class="fill"></td></tr>
+  <tr><td>Pull stick back</td><td>All 4 wheels spin backward</td><td class="fill"></td></tr>
+  <tr><td>Push stick right</td><td>All 4 wheels turn to 90&deg; and spin together</td><td class="fill"></td></tr>
+  <tr><td>Push stick left</td><td>Same, opposite direction</td><td class="fill"></td></tr>
+  <tr><td>Twist stick right</td><td>Wheels form the rotate pattern, robot would spin clockwise</td><td class="fill"></td></tr>
+  <tr><td>Press button 20 (wheel lock)</td><td>Wheels point into an X</td><td class="fill"></td></tr>
+  <tr><td>Release the sticks</td><td>Wheels stop</td><td class="fill"></td></tr>
+</table>
+
+<p>Now switch the dropdown to <b>Xbox Controller</b> and repeat:</p>
+<table>
+  <tr><th style="width:32%">Test (Xbox)</th><th style="width:34%">Expected</th><th>What actually happened</th></tr>
+  <tr><td>Right stick up</td><td>Forward</td><td class="fill"></td></tr>
+  <tr><td>Right stick right</td><td>Strafe right</td><td class="fill"></td></tr>
+  <tr><td>Left stick right</td><td>Rotate clockwise</td><td class="fill"></td></tr>
+  <tr><td>X button</td><td>Wheel lock (X pattern)</td><td class="fill"></td></tr>
+</table>
+<ul>
+  <li class="box">Joystick passes all rows.</li>
+  <li class="box">Xbox passes all rows.</li>
+  <li class="box">Switching the dropdown while enabled changes control without a restart.</li>
+</ul>
+
+<h3>D. If something is wrong (do not fix on the spot)</h3>
+<p>Circle what you saw and add details in Notes:</p>
+<ul>
+  <li class="box">A wheel spins the wrong way</li>
+  <li class="box">A wheel points at the wrong angle while the others are straight</li>
+  <li class="box">A direction is reversed on the whole robot (forward goes backward, etc.)</li>
+  <li class="box">Wheels jitter or oscillate</li>
+  <li class="box">One module does nothing</li>
+</ul>
+<p class="small">Then read the matching entry in the Troubleshooting section of <code>README.md</code> out loud. The mentor decides the fix.</p>
+<p class="label">Notes:</p>
+<div class="line"></div>
+<div class="line"></div>
+
+<div class="pagebreak"></div>
+<h3>E. Code tour (student leads, about 20 min)</h3>
+<p>Open each file and answer in your own words.</p>
+<table>
+  <tr><th style="width:30%">File</th><th>Question</th></tr>
+  <tr><td><code>Robot.java</code></td><td>What does <code>robotPeriodic()</code> do every 20 ms?<br><br><br></td></tr>
+  <tr><td><code>RobotContainer.java</code></td><td>Where does the robot decide between Joystick and Xbox?<br><br><br></td></tr>
+  <tr><td><code>SwerveDrivetrain.java</code></td><td>What goes into <code>drive()</code>, and what comes out of it?<br><br><br></td></tr>
+  <tr><td><code>SwerveModule.java</code></td><td>What does one module control? (Hint: two motors)<br><br><br></td></tr>
+  <tr><td><code>Constants.java</code></td><td>Where would you change a CAN ID? The max speed?<br><br><br></td></tr>
+</table>
+<ul>
+  <li class="box">Student can explain the path from "stick moves" to "wheel spins" in about 30 seconds.</li>
+</ul>
+
+<p class="sign label">Day 1 sign-off</p>
+<ul>
+  <li class="box">Blocks test passed (or problems are written down above)</li>
+</ul>
+<p>Mentor initials: ________ &nbsp;&nbsp; Date: ______________</p>
+
+<div class="pagebreak"></div>
+<h2>Day 2: First change, then drive (student-led)</h2>
+
+<h3>A. Warm-up (about 10 min)</h3>
+<ul>
+  <li class="box">Repeat the <b>Day 1 blocks test</b> quickly. Nothing should have changed.</li>
+  <li class="box">Any problems from Day 1 are resolved or written down as known issues.</li>
+</ul>
+
+<h3>B. First student-written change</h3>
+<p>A tiny change the student can predict, make and then see on the robot. Choose one:</p>
+<table>
+  <tr><th style="width:42%">Change</th><th style="width:26%">File</th><th>What to predict</th></tr>
+  <tr><td>Lower <code>kMaxSpeed</code> (for example, to about half)</td><td><code>Constants.java</code></td><td>Same stick push, slower robot</td></tr>
+  <tr><td>Raise or lower the stick deadband</td><td><code>OIConstants</code> in <code>Constants.java</code></td><td>How far the stick must move before the wheels react</td></tr>
+</table>
+
+<p class="label">Fill in before running:</p>
+<p>Change I'm making:</p><div class="line"></div>
+<p>What I predict will happen:</p><div class="line"></div>
+<p class="label">After deploying and testing on blocks:</p>
+<p>What actually happened:</p><div class="line"></div>
+<p>Did the prediction match? Yes / No. Why?</p><div class="line"></div>
+<ul>
+  <li class="box">Student typed the change themselves (no AI wrote it)</li>
+  <li class="box">Build succeeded and the change was deployed</li>
+  <li class="box">Result tested by a person</li>
+</ul>
+
+<div class="pagebreak"></div>
+<h3>C. Floor driving (only if Day 1 passed)</h3>
+<ul>
+  <li class="box">Mentor confirms the Day 1 table had no open problems.</li>
+  <li class="box">Robot is off the blocks in a large clear area, with the <b>speed lowered</b> (from B).</li>
+  <li class="box">Spotter and e-stop holder in place.</li>
+  <li class="box">Drive in order: slow forward and back, strafe, rotate, then combined.</li>
+  <li class="box">Try the wheel lock, then release it.</li>
+  <li class="box">Try both input devices. Let the student choose which they prefer.</li>
+  <li class="box">Practice: drive a figure-8 and a box, then stop on a marked spot.</li>
+</ul>
+<p class="label">Notes on handling (too twitchy? too slow? does any direction feel wrong?):</p>
+<div class="line"></div>
+<div class="line"></div>
+
+<h3>D. Wrap-up (about 10 min)</h3>
+<ul>
+  <li class="box">Student names one thing they learned and one thing they're unsure about.</li>
+  <li class="box">Any changes are committed to git with a clear message (only if a mentor says to commit).</li>
+  <li class="box">Open items are written below.</li>
+</ul>
+<p class="label">Open items for next time</p>
+<p>1.</p><div class="line"></div>
+<p>2.</p><div class="line"></div>
+<p>3.</p><div class="line"></div>
+
+<p class="sign label">Day 2 sign-off</p>
+<ul>
+  <li class="box">Student's change works as predicted</li>
+</ul>
+<p>Mentor initials: ________ &nbsp;&nbsp; Date: ______________</p>
+
+<h2>Quick reference</h2>
+<table>
+  <tr><th style="width:30%">Thing</th><th>Where / value</th></tr>
+  <tr><td>Joystick controls</td><td>Y = forward/back, X = strafe, Twist = rotate, Button 20 = wheel lock</td></tr>
+  <tr><td>Xbox controls</td><td>Right stick = forward/back and strafe, Left stick left/right = rotate, X = wheel lock</td></tr>
+  <tr><td>Controller port</td><td>USB 0 (set in <code>OIConstants</code>)</td></tr>
+  <tr><td>Max speed</td><td><code>kMaxSpeed</code> in <code>DriveConstants</code></td></tr>
+  <tr><td>Drive CAN IDs</td><td>FL 5, FR 3, BL 7, BR 1</td></tr>
+  <tr><td>Turn CAN IDs</td><td>FL 6, FR 4, BL 8, BR 2</td></tr>
+  <tr><td>Gyro</td><td>Pigeon 2 on CAN 10</td></tr>
+  <tr><td>Build problems</td><td>Use the WPILib JDK (see <code>README.md</code>)</td></tr>
+  <tr><td>Direction or wheel problems</td><td><code>README.md</code> Troubleshooting section</td></tr>
+</table>
+
+</body>
+</html>

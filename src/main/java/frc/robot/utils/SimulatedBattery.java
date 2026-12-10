@@ -12,6 +12,10 @@ import edu.wpi.first.wpilibj.simulation.BatterySim;
 import edu.wpi.first.wpilibj.simulation.RoboRioSim;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 
+/**
+ * Simulation only: pretends to be the robot battery so that, on a computer, the voltage sags when the
+ * simulated motors draw current. It has no effect on the real robot.
+ */
 public class SimulatedBattery extends SubsystemBase {
   private Voltage m_Voltage = Volts.of(RobotController.getBatteryVoltage());
 

@@ -7,43 +7,21 @@ package frc.robot;
 import static edu.wpi.first.units.Units.Inches;
 import static edu.wpi.first.units.Units.Meters;
 import static edu.wpi.first.units.Units.MetersPerSecond;
-import static edu.wpi.first.units.Units.MetersPerSecondPerSecond;
-import static edu.wpi.first.units.Units.Milliseconds;
 import static edu.wpi.first.units.Units.RPM;
-import static edu.wpi.first.units.Units.Radians;
 import static edu.wpi.first.units.Units.RadiansPerSecond;
-import static edu.wpi.first.units.Units.RadiansPerSecondPerSecond;
 import static edu.wpi.first.units.Units.Rotations;
 import static edu.wpi.first.units.Units.Seconds;
 
-import com.revrobotics.spark.SparkBase;
-import com.revrobotics.spark.SparkFlex;
-import com.revrobotics.spark.SparkMax;
-import com.revrobotics.spark.SparkLowLevel.MotorType;
 
-import edu.wpi.first.apriltag.AprilTagFieldLayout;
-import edu.wpi.first.apriltag.AprilTagFields;
-import edu.wpi.first.math.Matrix;
-import edu.wpi.first.math.VecBuilder;
-import edu.wpi.first.math.geometry.Rotation3d;
-import edu.wpi.first.math.geometry.Transform3d;
 import edu.wpi.first.math.geometry.Translation2d;
-import edu.wpi.first.math.geometry.Translation3d;
 import edu.wpi.first.math.kinematics.SwerveDriveKinematics;
-import edu.wpi.first.math.numbers.N1;
-import edu.wpi.first.math.numbers.N3;
-import edu.wpi.first.math.trajectory.TrapezoidProfile;
-import edu.wpi.first.math.util.Units;
 import edu.wpi.first.units.measure.Angle;
-import edu.wpi.first.units.measure.AngularAcceleration;
 import edu.wpi.first.units.measure.AngularVelocity;
 import edu.wpi.first.units.measure.Distance;
-import edu.wpi.first.units.measure.LinearAcceleration;
 import edu.wpi.first.units.measure.LinearVelocity;
 import edu.wpi.first.units.measure.Time;
 import edu.wpi.first.wpilibj.TimedRobot;
-import frc.robot.subsystems.LedStrip.LedStripConfig;
-import frc.robot.subsystems.motors.SDSSwerveModule.SDSSwerveModuleConfig;
+import frc.robot.subsystems.motors.SwerveModule.SwerveModuleConfig;
 
 /**
  * The Constants class provides a convenient place for teams to hold robot-wide numerical or boolean
@@ -54,148 +32,25 @@ import frc.robot.subsystems.motors.SDSSwerveModule.SDSSwerveModuleConfig;
  * constants are needed, to reduce verbosity.
  */
 public final class Constants {
-  public static enum Feature {
-    Shooter,
-    Indexer,
-    Feeder,
-    Climber,
-    Intake,
-    IntakeDeployment
-  }
-
-  public static boolean isFeatureEnabled(Feature[] features, Feature featureToTest) {
-    for (int i = 0; i < features.length; i++) {
-      var feat = features[i];
-      if (feat.equals(featureToTest)) return true;
-    }
-    return false;
-  }
-
-  public static boolean isFeatureEnabled(Feature[] features, Feature... featuresToTest) {
-    for (int i = 0; i < featuresToTest.length; i++) {
-      if (!isFeatureEnabled(features, featuresToTest[i])) return false;
-    }
-    return true;
-  }
-
-  public static final boolean UseTestBot = true;
-
-  public static final class GenericConstants {
-    public static final Angle kMotorPositionControlAllowableError = Radians.of(Math.PI / 2);
-    public static final AngularVelocity kMotorVelocityControlAllowableError = RPM.of(100);
-  }
-
+  /** Everything about the drive base: wiring, wheel alignment, robot size and speed limits. */
   public static final class DriveConstants {
-    public static enum ControllerType { kSparkMax, kSparkFlex }
+    // Whether each drive motor must be reversed so that a positive command rolls the wheel forward.
+    // This depends on how each module was built, so re-check it after rebuilding a module.
+    public static final boolean kFrontLeftDriveInverted  = true;
+    public static final boolean kFrontRightDriveInverted = true;
+    public static final boolean kBackLeftDriveInverted   = true;
+    public static final boolean kBackRightDriveInverted  = true;
 
-    /** Wheel configs specific for the main robot */
-    public static final class MainBotConfigs {
-      public static final ControllerType DriveType = ControllerType.kSparkMax;
-      public static final ControllerType TurningType = ControllerType.kSparkMax;
-
-      public static final boolean kFrontLeftDriveInverted =  false;
-      public static final boolean kFrontRightDriveInverted = false; 
-      public static final boolean kBackLeftDriveInverted =   false;
-      public static final boolean kBackRightDriveInverted =  false;
-
-      public static final Angle kFrontLeftChassisAngularOffset  = Rotations.of(0.7789029);
-      public static final Angle kFrontRightChassisAngularOffset = Rotations.of(0.3413826);
-      public static final Angle kBackLeftChassisAngularOffset   = Rotations.of(0.9801169);
-      public static final Angle kBackRightChassisAngularOffset  = Rotations.of(0.3838108);
-
-      public static final SDSSwerveModuleConfig frontLeftSwerveConfig = new SDSSwerveModuleConfig(
-          DriveConstants.kFrontLeftDriveMotorPort,
-          DriveConstants.kFrontLeftTurningMotorPort,
-          kFrontLeftChassisAngularOffset,
-          kFrontLeftDriveInverted
-        );
-      public static final SDSSwerveModuleConfig rearLeftSwerveConfig = new SDSSwerveModuleConfig(
-          DriveConstants.kBackLeftDriveMotorPort,
-          DriveConstants.kBackLeftTurningMotorPort,
-          kBackLeftChassisAngularOffset,
-          kBackLeftDriveInverted
-        );
-
-      public static final SDSSwerveModuleConfig frontRightSwerveConfig = new SDSSwerveModuleConfig(
-          DriveConstants.kFrontRightDriveMotorPort,
-          DriveConstants.kFrontRightTurningMotorPort,
-          kFrontRightChassisAngularOffset,
-          kFrontRightDriveInverted
-        );
-
-      public static final SDSSwerveModuleConfig rearRightSwerveConfig = new SDSSwerveModuleConfig(
-          DriveConstants.kBackRightDriveMotorPort,
-          DriveConstants.kBackRightTurningMotorPort,
-          kBackRightChassisAngularOffset,
-          kBackRightDriveInverted
-        );
-    }
-
-    /** Wheel configs specific for the test swerve bot */
-    public static final class TestBotConfigs {
-      public static final ControllerType DriveType = ControllerType.kSparkMax;
-      public static final ControllerType TurningType = ControllerType.kSparkMax;
-
-      public static final boolean kFrontLeftDriveInverted  = !false;
-      public static final boolean kFrontRightDriveInverted = !false; 
-      public static final boolean kBackLeftDriveInverted   = !false;
-      public static final boolean kBackRightDriveInverted  = !false;
-
-      public static final Angle kFrontLeftChassisAngularOffset  = Rotations.of(0.7006581);
-      public static final Angle kFrontRightChassisAngularOffset = Rotations.of(0.4643519);
-      public static final Angle kBackLeftChassisAngularOffset   = Rotations.of(0.2181360);
-      public static final Angle kBackRightChassisAngularOffset  = Rotations.of(0.1978697);
-
-      public static final SDSSwerveModuleConfig frontLeftSwerveConfig = new SDSSwerveModuleConfig(
-          DriveConstants.kFrontLeftDriveMotorPort,
-          DriveConstants.kFrontLeftTurningMotorPort,
-          kFrontLeftChassisAngularOffset,
-          kFrontLeftDriveInverted
-        );
-      public static final SDSSwerveModuleConfig rearLeftSwerveConfig = new SDSSwerveModuleConfig(
-          DriveConstants.kBackLeftDriveMotorPort,
-          DriveConstants.kBackLeftTurningMotorPort,
-          kBackLeftChassisAngularOffset,
-          kBackLeftDriveInverted
-        );
-
-      public static final SDSSwerveModuleConfig frontRightSwerveConfig = new SDSSwerveModuleConfig(
-          DriveConstants.kFrontRightDriveMotorPort,
-          DriveConstants.kFrontRightTurningMotorPort,
-          kFrontRightChassisAngularOffset,
-          kFrontRightDriveInverted
-        );
-
-      public static final SDSSwerveModuleConfig rearRightSwerveConfig = new SDSSwerveModuleConfig(
-          DriveConstants.kBackRightDriveMotorPort,
-          DriveConstants.kBackRightTurningMotorPort,
-          kBackRightChassisAngularOffset,
-          kBackRightDriveInverted
-        );
-    }
-
-    public static final ControllerType TurningControllerType = UseTestBot ? TestBotConfigs.TurningType : MainBotConfigs.TurningType;
-    public static final ControllerType DriveControllerType   = UseTestBot ? TestBotConfigs.DriveType   : MainBotConfigs.DriveType;
-
-    public static SparkBase createMotorController(ControllerType type, int canId) {
-      switch (type) {
-        case kSparkFlex:
-          return new SparkFlex(canId, MotorType.kBrushless);
-        case kSparkMax:
-          return new SparkMax(canId, MotorType.kBrushless);
-        default:
-          return null;
-      }
-    }
-
-    //#region Configs
-    public static final SDSSwerveModuleConfig frontLeftConfig  = UseTestBot ? TestBotConfigs.frontLeftSwerveConfig  : MainBotConfigs.frontLeftSwerveConfig;
-    public static final SDSSwerveModuleConfig frontRightConfig = UseTestBot ? TestBotConfigs.frontRightSwerveConfig : MainBotConfigs.frontRightSwerveConfig;
-    public static final SDSSwerveModuleConfig rearLeftConfig   = UseTestBot ? TestBotConfigs.rearLeftSwerveConfig   : MainBotConfigs.rearLeftSwerveConfig;
-    public static final SDSSwerveModuleConfig rearRightConfig  = UseTestBot ? TestBotConfigs.rearRightSwerveConfig  : MainBotConfigs.rearRightSwerveConfig;
-    //#endregion
+    // The turning-encoder reading (in rotations, 0 to 1) when a wheel points straight ahead.
+    // If a module is rebuilt or its encoder is replaced these must be measured again, or that
+    // wheel will point the wrong way. A wheel that is off by a constant angle usually means a bad offset.
+    public static final Angle kFrontLeftChassisAngularOffset  = Rotations.of(0.7006581);
+    public static final Angle kFrontRightChassisAngularOffset = Rotations.of(0.4643519);
+    public static final Angle kBackLeftChassisAngularOffset   = Rotations.of(0.2181360);
+    public static final Angle kBackRightChassisAngularOffset  = Rotations.of(0.1978697);
 
     //#region CAN Ids
+    // Each Spark MAX has its own CAN ID, set in the REV Hardware Client. These must match the robot.
     public static final int kFrontLeftDriveMotorPort  = 5;
     public static final int kFrontRightDriveMotorPort = 3;
     public static final int kBackLeftDriveMotorPort   = 7;
@@ -207,11 +62,49 @@ public final class Constants {
     public static final int kBackRightTurningMotorPort  = 2;
     //#endregion
 
+    //#region Module configs
+    public static final SwerveModuleConfig frontLeftConfig = new SwerveModuleConfig(
+        kFrontLeftDriveMotorPort,
+        kFrontLeftTurningMotorPort,
+        kFrontLeftChassisAngularOffset,
+        kFrontLeftDriveInverted
+      );
+
+    public static final SwerveModuleConfig frontRightConfig = new SwerveModuleConfig(
+        kFrontRightDriveMotorPort,
+        kFrontRightTurningMotorPort,
+        kFrontRightChassisAngularOffset,
+        kFrontRightDriveInverted
+      );
+
+    public static final SwerveModuleConfig rearLeftConfig = new SwerveModuleConfig(
+        kBackLeftDriveMotorPort,
+        kBackLeftTurningMotorPort,
+        kBackLeftChassisAngularOffset,
+        kBackLeftDriveInverted
+      );
+
+    public static final SwerveModuleConfig rearRightConfig = new SwerveModuleConfig(
+        kBackRightDriveMotorPort,
+        kBackRightTurningMotorPort,
+        kBackRightChassisAngularOffset,
+        kBackRightDriveInverted
+      );
+    //#endregion
+
+
+    // How long one robot loop lasts (0.02 seconds, i.e. 50 times a second). The drivetrain uses it to
+    // correct for the robot still moving while a loop runs (see ChassisSpeeds.discretize).
     public static final Time kDrivePeriod = Seconds.of(TimedRobot.kDefaultPeriod);
 
-    public static final Distance kTrackWidth = Inches.of(24.5); //Inches.of(22); // Distance between centers of right and left wheels on robot - Was .5
-    public static final Distance kWheelBase  = Inches.of(18.5); //Inches.of(21.875); // Distance between front and back wheels on robot - Was .7
-  
+    // Measured between the CENTERS of the wheels. If these are wrong, the robot will rotate at the wrong
+    // rate and drift sideways while turning.
+    public static final Distance kTrackWidth = Inches.of(24.5); // left wheels to right wheels
+    public static final Distance kWheelBase  = Inches.of(18.5); // front wheels to back wheels
+
+    // Where each wheel sits relative to the center of the robot (+x = toward the front, +y = toward the left).
+    // The ORDER matters: it is front left, front right, rear left, rear right, and WPILib returns the
+    // calculated wheel states in this same order (see SwerveDrivetrain.setModuleStates).
     public static final SwerveDriveKinematics kDriveKinematics = new SwerveDriveKinematics(
         new Translation2d(kWheelBase.div(2), kTrackWidth.div(2)),
         new Translation2d(kWheelBase.div(2), kTrackWidth.div(2).unaryMinus()),
@@ -219,223 +112,57 @@ public final class Constants {
         new Translation2d(kWheelBase.div(2).unaryMinus(), kTrackWidth.div(2).unaryMinus())
       );
 
-    public static final boolean kGyroReversed = false;
-
+    // Top speed a driver can command. A full stick push asks for exactly this, and no wheel is
+    // ever told to go faster. Lower it for new drivers.
     public static final LinearVelocity kMaxSpeed = MetersPerSecond.of(4.8);
+    // Fastest the robot may spin. 2 * pi radians per second is one full turn per second.
     public static final AngularVelocity kMaxAngularSpeed = RadiansPerSecond.of(2 * Math.PI);
   }
 
-  public static final class FeederConstants {
-    public static final int kMotorCanId = 13;
-
-    public static final class Control {
-      public static final AngularVelocity kTargetSpeed = RPM.of(1000);
-    }
-  }
-
-  public static final class ClimberConstants {
-    public static final int kMotorCanId = 14;
-
-    public static final class Control {
-      public static final Angle kRetractedPosition = Rotations.of(100);
-      public static final Angle kExtendedPosition  = Rotations.zero();
-    }
-  }
-
-  public static final class IntakeConstants {
-    public static final int kMotorCanId = 10;
-    public static final int kDeploymentMotorCanId = 15;
-    public static final AngularVelocity kMotorFreeSpeed = RPM.of(4600);
-
-    public static final class Control {
-      public static final AngularVelocity kIntakeSpeed   = RPM.of(3500);
-      public static final AngularVelocity kDispenseSpeed = RPM.of(-2000);
-
-      public static final Angle kDeployedPosition  = Radians.of(Math.PI / 2);
-      public static final Angle kRetractedPosition = Radians.zero();
-    }
-  }
-
-  public static final class IndexerConstants {
-    public static final int kMotorCanId = 12;
-
-    public static final class Control {
-      public static final Angle kAllowableError = Radians.of(Math.PI / 8);
-
-      public static final Angle kStepSize = Radians.of(10 * Math.PI / 2);
-
-      public static final Time kStepWaitTime = Seconds.of(0.25);
-    }
-  }
-
-  public static final class ShooterConstants {
-     public static final int kMotorCanId = 9;
-     public static final int kFollowerMotorCanId = 15;
-
-     public static final AngularVelocity kFreeSpeed = RPM.of(6200);
-
-     public static final class Control {
-      public static final AngularVelocity kAllowableError = RPM.of(100);
-     }
-    /* Good value of 300 to make ball not super fast */
-     public static final AngularVelocity kTargetSpeed = RPM.of(3000);
-     //public static final AngularVelocity kTargetSpeed = RPM.of(6200);
-  }
-
-  public static final class ColorSensorConstants {
-    public static final int kSensorId = 0;
-
-    public static final int kHistoryBufferSize = 256;
-  }
-
-  public static final class TrackerConstants {
-    public static final int kDerivativeWindow = 15; // may need adjustments idk
-    public static final int calculateEndShift(int x) {return (x * 2) - 1;}
-
-    public static final Time kDebounceTimeSeconds = Milliseconds.of(300); // will need to be adjusted. 0.5f low frequency 0.2f high frequency
-    public static final float kAllowableError = 0.1f;
-
-    public static final Time kSettleTime = Seconds.of(2); // Block detections on boot for this amount of time to allow buffers to populate before making decisions
-  }
-
+  /** The gyro (Pigeon 2) reports which way the robot is facing. */
   public static final class GyroConstants {
-    public static final Angle kFlatThreshold = Radians.of(Math.PI / 8);
-
-    public static final Angle kTargetAngleAllowableError = Radians.of(Math.PI / 8);
-// TODO Need to doublecheck this is used all over, references for ID 10 and 21 are 
+    /** Pigeon 2 CAN ID. */
     public static final int kPigeonPort = 10;
   }
 
+  /** Facts about a single swerve module (wheel size and gearing) used to convert motor turns into real distances. */
   public static final class ModuleConstants {
-    public static final Distance kWheelDiameter = Meters.of(0.0762);
+    public static final Distance kWheelDiameter = Meters.of(0.0762); // 3 inches
     public static final Distance kWheelCircumference = kWheelDiameter.times(Math.PI);
 
     public static final int kDrivingMotorPinionTeeth = 14;
-    public static final double kDrivingMotorReduction = (45.0 * 16.0 * 50.0) / (kDrivingMotorPinionTeeth * 15.0 * 28.0); // L3, see https://www.swervedrivespecialties.com/products/mk4-swerve-module
-    public static final AngularVelocity kDriveWheelFreeSpeed = RPM.of((NeoMotorContants.kNeoFreeSpeed.times(kWheelCircumference).magnitude()) / kDrivingMotorReduction);
+    // How many times the drive motor turns for ONE turn of the wheel, worked out from the tooth counts of each
+    // gear stage. The formula was copied from an SDS MK4 L3 reference; the team has checked that it matches our modules.
+    public static final double kDrivingMotorReduction = (45.0 * 16.0 * 50.0) / (kDrivingMotorPinionTeeth * 15.0 * 28.0);
+    // Theoretical wheel speed with nothing slowing it down. Configs.java uses it to guess how many volts a given speed needs.
+    public static final AngularVelocity kDriveWheelFreeSpeed = RPM.of((NeoMotorConstants.kNeoFreeSpeed.times(kWheelCircumference).magnitude()) / kDrivingMotorReduction);
 
+    // Conversion factors let the Spark MAX report distance in METERS and speed in meters per second,
+    // instead of motor rotations. Meters traveled per motor rotation = wheel circumference / gear reduction.
     public static final double kDriveFactor = ModuleConstants.kWheelDiameter.abs(Meters) * Math.PI / ModuleConstants.kDrivingMotorReduction;
+    // The turning encoder counts in rotations; one rotation is 2 * pi radians, which is what WPILib angles use.
     public static final double kTurnFactor  = 2 * Math.PI;
 
-    public static final double kDriveMOI = 0.025;
-    public static final double kTurnMOI  = 0.004;
+    // Resistance to speeding up or slowing down. Currently not used anywhere in the code.
+    public static final double kDriveMomentOfInertia = 0.025;
+    public static final double kTurnMomentOfInertia  = 0.004;
   }
 
+  /** Operator interface: settings for the driver's controls. */
   public static final class OIConstants {
+    // The USB port number in the Driver Station that the joystick or Xbox controller must be on.
     public static final int kDriverControllerPort = 0;
-    public static final int kCopilotControllerPort = 1;
-    public static final int kSimulationJoystickPort = 1;
 
+    // Stick values this close to zero (on a scale of 0 to 1) are treated as zero. Sticks never rest at
+    // exactly zero, and without this the robot would slowly creep when nobody is touching it.
     public static final double kDriveDeadband = 0.03;
   }
 
-  public static final class AutoConstants {
-    public static final LinearVelocity kMaxSpeed = MetersPerSecond.of(3); // 3;
-    public static final LinearAcceleration kMaxAcceleration = MetersPerSecondPerSecond.of(3);
-    public static final AngularAcceleration kMaxAngularAcceleration = RadiansPerSecondPerSecond.of(Math.PI);
-    public static final AngularVelocity kMaxAngularSpeed = RadiansPerSecond.of(Math.PI);
-
-    public static final double kPXController = 1;
-    public static final double kPYController = 1;
-    public static final double kPThetaController = 1;
-
-    // Constraint for the motion profiled robot angle controller
-    public static final TrapezoidProfile.Constraints kThetaControllerConstraints =
-        new TrapezoidProfile.Constraints(
-            kMaxAngularAcceleration.abs(RadiansPerSecondPerSecond), kMaxAngularSpeed.abs(RadiansPerSecond));
-  }
-
-  public static final class NeoMotorContants {
+  /** Published specs for the REV motors. */
+  public static final class NeoMotorConstants {
+    // Top speed of a NEO with no load, from REV's spec sheet.
     public static final AngularVelocity kNeoFreeSpeed = RPM.of(5676);
+    // Not used: we have no Vortex motors anymore.
     public static final AngularVelocity kVortexFreeSpeedRpm = RPM.of(6784);
   }
-
-  public static final class PhotonVisionConstants {
-
-    // NE FIRST uses the AndyMark field. See Table 5-1: District Field Types at https://firstfrc.blob.core.windows.net/frc2026/Manual/2026GameManual.pdf
-    public static final AprilTagFieldLayout kApriltagFieldLayout = AprilTagFieldLayout.loadField(AprilTagFields.k2026RebuiltAndymark);
-
-    // Refer to https://docs.wpilib.org/en/stable/docs/software/basic-programming/coordinate-system.html
-    // and https://docs.photonvision.org/en/latest/docs/apriltag-pipelines/coordinate-systems.html
-    public static final Transform3d kRobotToCam0 = new Transform3d(
-      new Translation3d(
-        0, // x distance offset from the center of the robot (forward) in meters
-        0.0, // y distance offset from the center of the robot (left) in meters
-        0.5 // height of the camera from the floor in meters
-      ),
-      new Rotation3d(
-        0, // roll (usually 0 unless you have a special case) in radians
-        Units.degreesToRadians(-20), //-0.6109, // tilt angle of the camera (where negative sign is looking up) in radians
-        Math.PI  // yaw in radians (0 if the camera is facing forward, Pi if the camera is facing backward)
-      )
-    );
-
-    // public static final Transform3d kRobotToCam1 = new Transform3d(
-    //   new Translation3d(
-    //     0.5,
-    //     0.0,
-    //     0.5
-    //   ),
-    //   new Rotation3d(
-    //     0,
-    //     0,
-    //     0
-    //   )
-    // );
-
-    public static final Transform3d[] kRobotToCams = {
-      kRobotToCam0,
-      // kRobotToCam1,
-    };
-
-    public static final String kCamera0Name = "idk";
-    // public static final String kCamera1Name = "rio pov";
-
-    public static final Matrix<N3, N1> kSingleTagStdDevs = VecBuilder.fill(4, 4, 8);
-    public static final Matrix<N3, N1> kMultiTagStdDevs = VecBuilder.fill(0.5, 0.5, 1);
-  }
-
-  public static final class LedConfigs {
-    public static final LedStripConfig strip1 = new LedStripConfig(0, 30, 60);
-  }
-
-  // public static interface BallPhysicsSimConstants {
-  //   Angle kLaunchAngle = Degrees.of(73);
-  //   Distance kWheelRadius = Inches.of(2);
-  //   Distance kLaunchHeight = Inches.of(16);
-  //   double kRollCoefficient = 0.5;
-  //   double kDragCoefficient = 0.5;
-  //   double kLiftCoefficient = 0;
-  //   int    kMaxIterations   = 500;
-
-  //   Distance kBallRadius = Inches.of(6);
-  //   LinearVelocity kGravity = MetersPerSecond.of(9.81);
-  //   // Massnet kBallMass = 
-    
-  // }
-
-  	public static class AprilTags {
-
-		// alliance color, then facing the field from the driver station, then facing each element
-    public static final int RED_HUB_RIGHT_RIGHT_TARGET = 2; // target
-    public static final int RED_HUB_RIGHT_LEFT = 11;
-    public static final int RED_HUB_LEFT_RIGHT = 8;
-    public static final int RED_HUB_LEFT_LEFT_TARGET = 5; // target
-    public static final int RED_HUB_FRONT_RIGHT_SUPER_TARGET = 10; // super target
-    public static final int RED_HUB_FRONT_LEFT = 9;
-    //public static final int RED_HUB_BACK_RIGHT = 4;
-    //public static final int RED_HUB_BACK_LEFT = 3;
-
-    public static final int BLUE_HUB_RIGHT_RIGHT_TARGET = 18; // target
-    public static final int BLUE_HUB_RIGHT_LEFT = 27;
-    public static final int BLUE_HUB_LEFT_RIGHT = 24;
-    public static final int BLUE_HUB_LEFT_LEFT_TARGET = 21; // target
-    public static final int BLUE_HUB_FRONT_RIGHT_SUPER_TARGET = 26; // super target
-    public static final int BLUE_HUB_FRONT_LEFT = 25;
-    //public static final int BLUE_HUB_BACK_RIGHT = 20;
-    //public static final int BLUE_HUB_BACK_LEFT = 19;
-	
-		public AprilTags() {
-		}
-	}
 }

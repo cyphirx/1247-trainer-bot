@@ -68,12 +68,16 @@ public class SwerveDrivetrain extends SubsystemBase {
     };
   }
 
+  public SwerveDrivetrain() {
+    // Adds the Field display to the dashboard once. periodic() below only moves the robot on it.
+    SmartDashboard.putData("Field", m_field);
+  }
+
   // Runs automatically every loop (about 50 times a second).
   @Override
   public void periodic() {
     m_odometry.update(m_gyro.getRotation2d(), getModulePositions());
     m_field.setRobotPose(getPose());
-    SmartDashboard.putData("Field", m_field);
     SmartDashboard.putString("Angle", m_gyro.getRotation2d().toString());
   }
 
@@ -83,8 +87,9 @@ public class SwerveDrivetrain extends SubsystemBase {
   }
 
   /**
-   * Drives the robot relative to itself. Call this repeatedly; the wheels stop if you stop calling it
-   * with a nonzero speed.
+   * Drives the robot relative to itself. Call this every loop (the default command does). Each call
+   * sets new targets for the wheels, and the motor controllers keep chasing the last targets they were
+   * given, so to stop, call it with zeros rather than just not calling it.
    *
    * @param xSpeed Speed in the x direction (forward).
    * @param ySpeed Speed in the y direction (sideways).
@@ -141,10 +146,5 @@ public class SwerveDrivetrain extends SubsystemBase {
     m_frontRight.setDesiredState(desiredStates[3]);
     m_rearLeft.setDesiredState(desiredStates[0]);
     m_rearRight.setDesiredState(desiredStates[1]);
-  }
-
-  /** Stops the drivetrain by setting all speeds to zero. */
-  public void stop() {
-    drive(0, 0, 0);
   }
 }

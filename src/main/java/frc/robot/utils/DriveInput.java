@@ -37,9 +37,9 @@ public class DriveInput {
     return applyStrafeFilter(controllerInput.getAsDouble());
   }
 
-  // Output is in radians per second, not meters per second.
+  // Output is in radians per second, not meters per second. Uses its own, larger deadband (see OIConstants).
   public static double applyRotationFilter(double controllerInput) {
-    return -MathUtil.applyDeadband(controllerInput, OIConstants.kDriveDeadband) * DriveConstants.kMaxAngularSpeed.in(RadiansPerSecond);
+    return -MathUtil.applyDeadband(controllerInput, OIConstants.kRotationDeadband) * DriveConstants.kMaxAngularSpeed.in(RadiansPerSecond);
   }
 
   public static double applyRotationFilter(DoubleSupplier supplier) {

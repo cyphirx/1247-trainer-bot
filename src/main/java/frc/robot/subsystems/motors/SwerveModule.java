@@ -20,6 +20,7 @@ import com.revrobotics.spark.SparkSim;
 import com.revrobotics.spark.SparkBase.ControlType;
 import com.revrobotics.spark.config.SparkMaxConfig;
 
+import edu.wpi.first.math.MathUtil;
 import edu.wpi.first.math.geometry.Rotation2d;
 import edu.wpi.first.math.kinematics.SwerveModulePosition;
 import edu.wpi.first.math.kinematics.SwerveModuleState;
@@ -55,7 +56,12 @@ public class SwerveModule {
   private final SparkClosedLoopController m_driveClosedLoopController;
   private final SparkClosedLoopController m_turnClosedLoopController;
   
-  private SwerveModuleState m_desiredState = new SwerveModuleState(0.0, new Rotation2d());
+  // The dashboard names for this module's numbers. They are built once here, because gluing strings
+  // together 50 times a second (once per loop, per module) wastes time for no benefit.
+  private final String m_driveTargetKey;
+  private final String m_driveActualKey;
+  private final String m_turnTargetKey;
+  private final String m_turnActualKey;
 
   // Only used when running the robot code in the simulator on a computer; null on the real robot.
   private SparkSim m_driveMotorSim;
@@ -69,7 +75,9 @@ public class SwerveModule {
    * @param chassisAngularOffset Turning-encoder reading (in rotations) when the wheel points straight ahead.
    * @param invertDrive True if the drive motor must be reversed so positive speed rolls the wheel forward.
    */
-  @SuppressWarnings("resource") // its probably fine
+  // "resource" warning: SparkMax can be closed, but these motors are used until the robot powers off,
+  // so we never close them.
+  @SuppressWarnings("resource")
   public SwerveModule(
       int driveMotorChannel,
       int turningMotorChannel,
@@ -81,10 +89,14 @@ public class SwerveModule {
 
     // Creates the dashboard entries at 0 so they exist before the first drive command; they are
     // updated every loop in setDesiredState(). Handy for comparing target vs. actual wheel speed and angle.
-    SmartDashboard.setDefaultNumber("Drive Motor " + driveMotorChannel + " Target Velocity", 0);
-    SmartDashboard.setDefaultNumber("Drive Motor " + driveMotorChannel + " Velocity", 0);
-    SmartDashboard.setDefaultNumber("Turning Motor " + turningMotorChannel + " Target Theta", 0);
-    SmartDashboard.setDefaultNumber("Turning Motor " + turningMotorChannel + " Theta", 0);
+    m_driveTargetKey = "Drive Motor " + driveMotorChannel + " Target Velocity";
+    m_driveActualKey = "Drive Motor " + driveMotorChannel + " Velocity";
+    m_turnTargetKey = "Turning Motor " + turningMotorChannel + " Target Theta";
+    m_turnActualKey = "Turning Motor " + turningMotorChannel + " Theta";
+    SmartDashboard.setDefaultNumber(m_driveTargetKey, 0);
+    SmartDashboard.setDefaultNumber(m_driveActualKey, 0);
+    SmartDashboard.setDefaultNumber(m_turnTargetKey, 0);
+    SmartDashboard.setDefaultNumber(m_turnActualKey, 0);
 
     m_driveEncoder = m_driveMotor.getEncoder();
     m_turnEncoder = m_turnMotor.getAbsoluteEncoder();
@@ -103,9 +115,6 @@ public class SwerveModule {
     // Send the settings to the Spark MAX. kPersistParameters saves them in the controller's memory too.
     m_driveMotor.configure(driveConfig, ResetMode.kResetSafeParameters, PersistMode.kPersistParameters);
     m_turnMotor.configure(turningConfig, ResetMode.kResetSafeParameters, PersistMode.kPersistParameters);
-
-    // Start by "wanting" to point wherever the wheel already points, so nothing snaps when the robot is enabled.
-    m_desiredState.angle = new Rotation2d(m_turnEncoder.getPosition());
 
     // Simulation only: fake motors, plus a pretend battery that sags when the motors draw current.
     if (Robot.isSimulation()) {
@@ -185,21 +194,20 @@ public class SwerveModule {
    * @param desiredState Desired state with speed (meters per second) and angle.
    */
   public void setDesiredState(SwerveModuleState desiredState) {
-    SwerveModuleState correctedDesiredState = desiredState;
     Rotation2d currentRotation = getTurnMotorRotation2d();
 
     // optimize(): if the wheel would have to turn more than 90 degrees, turn the shorter way and roll
     // backwards instead. The wheel then never needs to spin more than a quarter turn.
     // cosineScale(): slow the wheel down while it is still pointing the wrong way, so the robot doesn't
     // lurch sideways while the wheel is still swinging around to its target angle.
-    // (Both change the state object in place, so the dashboard values below are the adjusted ones.)
-    correctedDesiredState.optimize(currentRotation);
-    correctedDesiredState.cosineScale(currentRotation);
+    // (Both change desiredState in place, so everything below uses the adjusted values.)
+    desiredState.optimize(currentRotation);
+    desiredState.cosineScale(currentRotation);
 
-    SmartDashboard.putNumber("Drive Motor " + m_driveMotor.getDeviceId() + " Target Velocity", desiredState.speedMetersPerSecond);
-    SmartDashboard.putNumber("Drive Motor " + m_driveMotor.getDeviceId() + " Velocity", getDriveMotorVelocity());
-    SmartDashboard.putNumber("Turning Motor " + m_turnMotor.getDeviceId() + " Target Theta", desiredState.angle.getDegrees());
-    SmartDashboard.putNumber("Turning Motor " + m_turnMotor.getDeviceId() + " Theta", getTurnMotorRotation2d().getDegrees());
+    SmartDashboard.putNumber(m_driveTargetKey, desiredState.speedMetersPerSecond);
+    SmartDashboard.putNumber(m_driveActualKey, getDriveMotorVelocity());
+    SmartDashboard.putNumber(m_turnTargetKey, desiredState.angle.getDegrees());
+    SmartDashboard.putNumber(m_turnActualKey, currentRotation.getDegrees());
 
     if (Robot.isSimulation()) {
       m_driveMotorSim.iterate(desiredState.speedMetersPerSecond, RobotContainer.GLOBAL_SIMULATED_BATTERY.getVoltage().in(Volts), DriveConstants.kDrivePeriod.in(Seconds));
@@ -208,25 +216,10 @@ public class SwerveModule {
     }
 
     // Limit the speed to +/- the robot's max speed, then hand the targets to the Spark MAX control loops.
+    double maxSpeed = DriveConstants.kMaxSpeed.in(MetersPerSecond);
     m_driveClosedLoopController.setSetpoint(
-      Math.max(
-        Math.min(
-          correctedDesiredState.speedMetersPerSecond,
-          DriveConstants.kMaxSpeed.in(MetersPerSecond)
-        ),
-        -DriveConstants.kMaxSpeed.in(MetersPerSecond)
-      ), ControlType.kVelocity);
-    m_turnClosedLoopController.setSetpoint(correctedDesiredState.angle.getRadians(), ControlType.kPosition);
-
-    m_desiredState = desiredState;
-  }
-
-  /** Sets the drive encoder's distance back to 0 (the wheel angle is not affected). */
-  public void resetEncoder() {
-    if (Robot.isSimulation()) {
-      m_driveMotorSim.setPosition(0);
-      return;
-    }
-    m_driveEncoder.setPosition(0);
+      MathUtil.clamp(desiredState.speedMetersPerSecond, -maxSpeed, maxSpeed),
+      ControlType.kVelocity);
+    m_turnClosedLoopController.setSetpoint(desiredState.angle.getRadians(), ControlType.kPosition);
   }
 }

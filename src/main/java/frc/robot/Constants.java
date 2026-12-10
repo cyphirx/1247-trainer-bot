@@ -115,8 +115,9 @@ public final class Constants {
     // Top speed a driver can command. A full stick push asks for exactly this, and no wheel is
     // ever told to go faster. Lower it for new drivers.
     public static final LinearVelocity kMaxSpeed = MetersPerSecond.of(4.8);
-    // Fastest the robot may spin. 2 * pi radians per second is one full turn per second.
-    public static final AngularVelocity kMaxAngularSpeed = RadiansPerSecond.of(2 * Math.PI);
+    // Fastest the robot may spin. 2 * pi radians per second is one full turn per second, so 1.5 * pi is
+    // three quarters of a turn per second. Lowered from a full turn because that was too twitchy for new drivers.
+    public static final AngularVelocity kMaxAngularSpeed = RadiansPerSecond.of(1.5 * Math.PI);
   }
 
   /** The gyro (Pigeon 2) reports which way the robot is facing. */
@@ -155,7 +156,13 @@ public final class Constants {
 
     // Stick values this close to zero (on a scale of 0 to 1) are treated as zero. Sticks never rest at
     // exactly zero, and without this the robot would slowly creep when nobody is touching it.
+    // This one is used for forward/back and sideways.
     public static final double kDriveDeadband = 0.03;
+
+    // Same idea, but only for rotating. It is bigger because a joystick's twist axis is noisy and a light touch
+    // on it should not spin the robot. If the robot still turns on its own, raise it. If turning feels
+    // sluggish to start, lower it.
+    public static final double kRotationDeadband = 0.10;
   }
 
   /** Published specs for the REV motors. */

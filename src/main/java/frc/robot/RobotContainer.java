@@ -9,6 +9,7 @@ import java.util.ArrayList;
 import edu.wpi.first.wpilibj.smartdashboard.SendableChooser;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.CommandScheduler;
+import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.RunCommand;
 import edu.wpi.first.wpilibj2.command.button.CommandJoystick;
 import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
@@ -18,13 +19,20 @@ import frc.robot.utils.SimulatedBattery;
 
 /**
  * Declares the robot's subsystems and maps the driver controls onto them.
- * The robot is currently just a swerve drive base driven robot-relative (no field-oriented driving).
+ * The robot is currently just a swerve drive base. It drives robot-relative unless Headless is chosen
+ * on the dashboard.
  */
 public class RobotContainer {
   public static final SimulatedBattery GLOBAL_SIMULATED_BATTERY = new SimulatedBattery();
 
   /** The two input devices the driver can choose between on the dashboard. */
   private enum InputMode { JOYSTICK, XBOX }
+
+  /**
+   * How the sticks are interpreted. ROBOT_RELATIVE: forward is the front of the robot. HEADLESS: forward is
+   * away from the driver (like a drone's headless mode), no matter which way the robot is facing.
+   */
+  private enum DriveMode { ROBOT_RELATIVE, HEADLESS }
 
   private final SwerveDrivetrain m_robotDrive = new SwerveDrivetrain();
 
@@ -35,6 +43,7 @@ public class RobotContainer {
   private final CommandXboxController m_driverXbox = new CommandXboxController(OIConstants.kDriverControllerPort);
 
   private final SendableChooser<InputMode> m_inputChooser = new SendableChooser<>();
+  private final SendableChooser<DriveMode> m_driveModeChooser = new SendableChooser<>();
 
   public ArrayList<String> runningCommands = new ArrayList<String>();
 
@@ -47,6 +56,11 @@ public class RobotContainer {
     m_inputChooser.addOption("Xbox Controller", InputMode.XBOX);
     SmartDashboard.putData("Driver Input", m_inputChooser);
 
+    // Starts in the normal robot-relative mode, so nothing changes unless someone picks Headless.
+    m_driveModeChooser.setDefaultOption("Robot-Relative", DriveMode.ROBOT_RELATIVE);
+    m_driveModeChooser.addOption("Headless", DriveMode.HEADLESS);
+    SmartDashboard.putData("Drive Mode", m_driveModeChooser);
+
     configureButtonBindings();
 
     // A default command runs whenever nothing else is using the drivetrain, which here means always.
@@ -56,13 +70,19 @@ public class RobotContainer {
     m_robotDrive.setDefaultCommand(m_robotDrive.defaultControllerCommand(
       () -> isXbox() ? m_driverXbox.getRightY() : m_driverJoystick.getY(),      // forward / backward
       () -> isXbox() ? m_driverXbox.getRightX() : m_driverJoystick.getX(),      // strafe
-      () -> isXbox() ? m_driverXbox.getLeftX()  : m_driverJoystick.getTwist()   // rotate
+      () -> isXbox() ? m_driverXbox.getLeftX()  : m_driverJoystick.getTwist(),  // rotate
+      this::isHeadless
     ));
   }
 
   // True if the driver picked the Xbox controller on the dashboard.
   private boolean isXbox() {
     return m_inputChooser.getSelected() == InputMode.XBOX;
+  }
+
+  // True if Headless was picked in the "Drive Mode" dropdown on the dashboard.
+  private boolean isHeadless() {
+    return m_driveModeChooser.getSelected() == DriveMode.HEADLESS;
   }
 
   private void configureButtonBindings() {
@@ -73,5 +93,13 @@ public class RobotContainer {
       .whileTrue(new RunCommand(m_robotDrive::setX, m_robotDrive));
     m_driverXbox.x().and(this::isXbox)
       .whileTrue(new RunCommand(m_robotDrive::setX, m_robotDrive));
+
+    // Headless mode: press once while the robot points directly away from the driver to set "forward".
+    // Joystick: button 12. Xbox: the Back button (small and hard to hit by accident). It does not need the
+    // drivetrain as a requirement because it only resets the gyro, so it does not interrupt driving.
+    m_driverJoystick.button(12).and(() -> !isXbox())
+      .onTrue(Commands.runOnce(m_robotDrive::zeroHeading));
+    m_driverXbox.back().and(this::isXbox)
+      .onTrue(Commands.runOnce(m_robotDrive::zeroHeading));
   }
 }

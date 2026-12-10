@@ -27,13 +27,22 @@ CAN IDs (set in `Constants.java`):
 
 ## How to drive it
 
+**Quick setup:** in Elastic, use **File, then Open Layout** and pick `src/main/deploy/elastic-layout.json`. It has a
+"Driving" tab (both dropdowns, the field, the gyro angle) and a "Drivetrain Debug" tab (each wheel's target
+versus actual speed and angle). Or build the view yourself as described next.
+
 Plug the controller into **USB port 0** in the Driver Station. In the **Elastic** dashboard, add the
 **"Driver Input"** dropdown to your layout (Add Widget, then find `Driver Input` under `SmartDashboard`)
 and pick the device. You can change it while the robot is running. It starts on **Joystick**, so a
 gamepad will not drive properly until you switch it to **Xbox Controller**.
 
-The robot drives **robot-relative**: "forward" always means the front of the robot, no matter which way
-it has turned.
+The **"Drive Mode"** dropdown (add it to Elastic the same way) picks how the sticks work. It starts on
+**Robot-Relative**.
+
+- **Robot-Relative:** "forward" always means the front of the robot, no matter which way it has turned.
+- **Headless:** "forward" means *away from the driver*, no matter which way the robot is facing, like a drone's
+  headless mode. Point the robot directly away from you and press the **zero button** (below) first. Pressing it
+  again later re-sets "forward" to wherever the robot is facing right then. It uses the gyro, so the gyro must be working.
 
 **Joystick**
 
@@ -43,6 +52,7 @@ it has turned.
 | Move left / right | Strafe left / right |
 | Twist | Rotate |
 | Hold button 20 | Lock the wheels in an X so the robot is hard to push |
+| Press button 12 | Headless zero: sets "forward" to the way the robot is facing now |
 
 **Xbox controller (drone-style, "Mode 2")**
 
@@ -53,6 +63,7 @@ it has turned.
 | Left stick left / right | Rotate |
 | Left stick up / down | Does nothing |
 | Hold X button | Lock the wheels in an X |
+| Press Back button | Headless zero: sets "forward" to the way the robot is facing now |
 
 ## Where to start reading
 
@@ -93,7 +104,12 @@ If you build from a command line, use the JDK that ships with WPILib
   This code follows the original robot's behavior, which does not exactly match that. The directions
   and the front/back wheel ordering in `SwerveDrivetrain.setModuleStates` have not been re-verified on the
   robot since the cleanup. Test with the robot up on blocks first.
-- **No field-oriented driving, vision or autonomous.** They were removed on purpose. See git history if you want to see how they worked.
+- **No vision or autonomous.** They were removed on purpose. See git history if you want to see how they worked.
+- **Headless mode is new and untested on the robot.** It also relies on the signs above being right, so do the
+  robot-relative blocks test first. To check it: choose Headless, zero it, then turn the robot by hand about 90 degrees
+  and push the stick forward. The wheels should still point away from you. If forward or sideways comes out
+  wrong at 0 degrees, that is the sign problem above. If it only goes wrong after turning, the gyro direction is
+  suspect (the heading should increase when the robot turns counter-clockwise).
 
 ## Troubleshooting
 
@@ -143,7 +159,8 @@ This is a known open item, not a wiring fault. The stick directions have not bee
 
 ### The gyro shows nothing, or the "Angle" on the dashboard doesn't change
 - Open Phoenix Tuner X and check that the Pigeon 2 is visible at **CAN ID 10** (`GyroConstants.kPigeonPort`).
-- The robot can still drive without the gyro because driving is robot-relative, but the field display will be wrong.
+- The robot can still drive without the gyro in Robot-Relative mode, but the field display will be wrong and
+  Headless mode will not work properly.
 
 ### The "Driver Input" dropdown does not appear
 - Make sure Elastic is connected to the robot (a green Robot Code light).

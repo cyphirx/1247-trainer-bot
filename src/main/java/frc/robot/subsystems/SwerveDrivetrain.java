@@ -6,6 +6,7 @@ package frc.robot.subsystems;
 
 import static edu.wpi.first.units.Units.Seconds;
 
+import java.util.function.BooleanSupplier;
 import java.util.function.DoubleSupplier;
 
 import com.ctre.phoenix6.hardware.Pigeon2;
@@ -31,7 +32,8 @@ import frc.robot.utils.DriveInput;
 /**
  * The whole drive base: four swerve modules plus the gyro.
  *
- * <p>All driving is robot-relative: "forward" means the front of the robot, however it is rotated.
+ * <p>Normally driving is robot-relative: "forward" means the front of the robot, however it is rotated.
+ * Headless mode (chosen on the dashboard) makes "forward" mean "away from the driver" instead.
  * As a SubsystemBase, only one command at a time can control it, and its periodic() method
  * runs automatically every 20 ms.
  */
@@ -116,15 +118,43 @@ public class SwerveDrivetrain extends SubsystemBase {
   }
 
   /**
-   * Drives robot-relative from raw (unfiltered) axis suppliers. Forward and strafe are stick-style
-   * inputs (up = negative); deadband and scaling are applied here (see DriveInput).
+   * Drives from raw (unfiltered) axis suppliers. Forward and strafe are stick-style inputs (up = negative);
+   * deadband and scaling are applied here (see DriveInput). The headless supplier is checked every loop,
+   * so the mode can be switched on the dashboard while the robot is running.
    */
-  public Command defaultControllerCommand(DoubleSupplier forward, DoubleSupplier strafe, DoubleSupplier rotation) {
-    return new RunCommand(() -> this.drive(
+  public Command defaultControllerCommand(
+      DoubleSupplier forward, DoubleSupplier strafe, DoubleSupplier rotation, BooleanSupplier headless) {
+    return new RunCommand(() -> driveFromSticks(
       DriveInput.applyForwardFilter(forward),
       DriveInput.applyStrafeFilter(strafe),
-      DriveInput.applyRotationFilter(rotation)
+      DriveInput.applyRotationFilter(rotation),
+      headless.getAsBoolean()
     ), this);
+  }
+
+  // Normal mode: "forward" is the front of the robot.
+  // Headless mode: "forward" is the direction the robot was facing when zeroHeading() was last called
+  // (the driver points the robot away from themselves and presses the zero button), so pushing the stick
+  // away from you drives away from you however the robot has since turned. The gyro measures that turning.
+  private void driveFromSticks(double xSpeed, double ySpeed, double rot, boolean headless) {
+    if (headless) {
+      // fromFieldRelativeSpeeds does the math that converts "away from the driver" speeds into
+      // "relative to the robot" speeds, using the robot's current heading from the gyro.
+      drive(ChassisSpeeds.fromFieldRelativeSpeeds(xSpeed, ySpeed, rot, m_gyro.getRotation2d()));
+    } else {
+      drive(xSpeed, ySpeed, rot);
+    }
+  }
+
+  /**
+   * Makes the robot's CURRENT facing the "forward" direction for headless mode. Point the robot directly
+   * away from the driver, then call this. It does not affect normal (robot-relative) driving.
+   */
+  public void zeroHeading() {
+    m_gyro.reset();
+    // The odometry remembers the gyro angle it started from, so restart it too or the Field display would
+    // jump. We just zeroed the gyro, so the angle to give it is zero.
+    m_odometry.resetPosition(Rotation2d.kZero, getModulePositions(), Pose2d.kZero);
   }
 
   /** Points the wheels in an X shape so the robot resists being pushed. Speed is 0, so it doesn't drive. */

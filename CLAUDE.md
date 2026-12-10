@@ -32,7 +32,9 @@ works but that nobody on the team can explain is a failure for this project.
 
 - Teleop-only **swerve drive base**: 4 swerve modules (REV NEOs on Spark MAX controllers), a
   CTRE Pigeon 2 gyro and a roboRIO. All other mechanisms, vision and autonomous have been removed.
-- Driving is **robot-relative** (no field-oriented driving, no camera).
+- Driving is **robot-relative** by default. A "Drive Mode" dashboard dropdown can switch to **Headless**
+  (forward means away from the driver, using the gyro; there is a zero button). Headless is new and untested on
+  the robot. There is no camera.
 - The driver chooses Joystick or Xbox controller on the "Driver Input" dropdown in the Elastic dashboard. The
   Xbox layout is drone-style "Mode 2": right stick drives forward/back and strafes, left stick left/right
   rotates.
@@ -52,3 +54,5 @@ uses the right one.
 
 - Joystick/stick directions and the module order in `SwerveDrivetrain.setModuleStates` follow the
   original code and have not been re-verified on the robot.
+- Headless mode (and its zero buttons: joystick button 12, Xbox Back) has not been tested on the robot. It sits on
+  top of the unverified signs above, so test robot-relative driving first.
